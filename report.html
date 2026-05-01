@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YARA Scan Report — 2026-05-01 17:22:19</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: #2a2f3d;
+    --text: #e2e8f0;
+    --dim: #64748b;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --danger: #f87171;
+    --warn: #fbbf24;
+    --safe: #34d399;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  /* ---- Header ---- */
+  .header {
+    background: linear-gradient(135deg, #0d1117 0%, #161b2e 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 60px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(110,231,183,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .logo-text { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo-sub { font-size: 0.8rem; color: var(--dim); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .scan-meta { text-align: right; }
+  .scan-meta .label { font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+  .scan-meta .value { font-size: 0.9rem; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+
+  /* ---- Stats Bar ---- */
+  .stats-bar {
+    display: flex;
+    gap: 1px;
+    margin: 32px 60px 0;
+    background: var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .stat-box {
+    flex: 1;
+    padding: 20px 24px;
+    background: var(--surface);
+    transition: background 0.2s;
+  }
+  .stat-box:hover { background: var(--surface2); }
+  .stat-number { font-size: 2.2rem; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 0.75rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+  .stat-flagged { color: var(--danger); }
+  .stat-clean { color: var(--safe); }
+  .stat-total { color: var(--accent2); }
+  .stat-errors { color: var(--warn); }
+
+  /* ---- Content ---- */
+  .content { padding: 40px 60px 0; }
+  .section-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--dim);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ---- File Cards ---- */
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .file-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.4); }
+
+  .file-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .filename {
+    font-size: 1rem;
+    font-weight: 600;
+    display: block;
+  }
+  .filepath {
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+    display: block;
+    margin-top: 3px;
+  }
+  .file-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .stat { font-size: 0.8rem; color: var(--dim); }
+
+  .hashes {
+    padding: 8px 20px;
+    background: var(--bg);
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .matches-section { padding: 16px 20px; }
+
+  /* ---- Rule Matches ---- */
+  .rule-match {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .rule-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .rule-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .rule-ns { font-size: 0.75rem; color: var(--dim); }
+  .rule-meta { font-size: 0.8rem; color: var(--dim); margin-bottom: 10px; }
+
+  /* ---- Strings Table ---- */
+  .strings-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+  }
+  .strings-table th {
+    background: var(--bg);
+    padding: 6px 10px;
+    text-align: left;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--dim);
+    border-bottom: 1px solid var(--border);
+  }
+  .strings-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .strings-table tr:last-child td { border-bottom: none; }
+  .strings-table tr:hover td { background: rgba(255,255,255,0.03); }
+
+  /* ---- Badge ---- */
+  .badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  /* ---- Misc ---- */
+  .clean-msg {
+    font-size: 0.85rem;
+    color: var(--safe);
+    padding: 8px 0;
+  }
+  .error-box {
+    font-size: 0.85rem;
+    color: var(--warn);
+    background: rgba(251,191,36,0.08);
+    border: 1px solid rgba(251,191,36,0.2);
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .small { font-size: 0.75rem; }
+  .dim { color: var(--dim); }
+  p.dim { font-size: 0.8rem; padding: 4px 0; }
+
+  /* ---- Footer ---- */
+  .footer {
+    text-align: center;
+    padding: 40px;
+    font-size: 0.75rem;
+    color: var(--dim);
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  @media (max-width: 700px) {
+    .header, .content { padding-left: 20px; padding-right: 20px; }
+    .stats-bar { margin-left: 20px; margin-right: 20px; flex-wrap: wrap; }
+    .stat-box { min-width: 45%; }
+    .stat-number { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      <div>
+        <div class="logo-text">YARA Scanner</div>
+        <div class="logo-sub">Static File Analysis Report</div>
+      </div>
+    </div>
+    <div class="scan-meta">
+      <div class="label">Scan Target</div>
+      <div class="value">C:\Users\DELL\Downloads\yara-scanner\samples</div>
+      <div class="label" style="margin-top:8px">Timestamp</div>
+      <div class="value">2026-05-01 17:22:19</div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-number stat-total">2</div>
+      <div class="stat-label">Files Scanned</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number stat-flagged">1</div>
+      <div class="stat-label">Flagged</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number stat-clean">1</div>
+      <div class="stat-label">Clean</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-number stat-errors">0</div>
+      <div class="stat-label">Errors</div>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="section-title">Scan Results — 1 file(s) flagged</div>
+  
+    <div class="file-card" style="border-left: 4px solid #ff4444; background:#fff0f0">
+        <div class="file-header">
+            <div class="file-info">
+                <span class="filename">📄 suspicious_sample.py</span>
+                <span class="filepath dim">C:\Users\DELL\Downloads\yara-scanner\samples\suspicious_sample.py</span>
+            </div>
+            <div class="file-stats">
+                <span class="badge" style="background:#ff4444">HIGH</span>
+                <span class="stat">💾 556 bytes</span>
+                <span class="stat">⏱ 18.3ms</span>
+            </div>
+        </div>
+        <div class="hashes">
+            <span class="mono small">MD5: 9f0a7b92a5770816b48ed18a21d40cd6</span>
+            <span class="mono small">SHA256: 57d3e5904a608ae9c2e123628444224cfb8e6484e922e5d79a3b4d766857652e</span>
+        </div>
+        <div class="matches-section">
+            
+            <div class="rule-match">
+                <div class="rule-header">
+                    <span class="rule-name">⚡ detect_suspicious_scripts</span>
+                    <span class="rule-ns">namespace: suspicious_strings</span>
+                    <span class="badge" style="background:#ff8800">MEDIUM</span>
+                </div>
+                <div class="rule-meta"><b>author</b>: Your Name · <b>description</b>: Detects files containing suspicious script keywords · <b>severity</b>: medium · <b>date</b>: 2025-01-01</div>
+                
+            <table class="strings-table">
+                <thead><tr><th>Identifier</th><th>Offset</th><th>Matched Data</th></tr></thead>
+                <tbody><tr><td class='mono'>$s1</td><td class='mono'>0x000000ac</td><td class='mono small'>b'eval(base64_decode'</td></tr><tr><td class='mono'>$s4</td><td class='mono'>0x00000103</td><td class='mono small'>b'cmd.exe /c'</td></tr></tbody>
+            </table>
+            
+            </div>
+            
+            <div class="rule-match">
+                <div class="rule-header">
+                    <span class="rule-name">⚡ detect_base64_payload</span>
+                    <span class="rule-ns">namespace: suspicious_strings</span>
+                    <span class="badge" style="background:#ff4444">HIGH</span>
+                </div>
+                <div class="rule-meta"><b>author</b>: Your Name · <b>description</b>: Detects suspiciously long base64 encoded content · <b>severity</b>: high</div>
+                
+            <table class="strings-table">
+                <thead><tr><th>Identifier</th><th>Offset</th><th>Matched Data</th></tr></thead>
+                <tbody><tr><td class='mono'>$b64</td><td class='mono'>0x00000159</td><td class='mono small'>b'SGVsbG8gV29ybGQhIFRoaXMgaXMgYSB0ZXN0IGJhc2U2NCBibG9iIHRoYXQgaXMgbG9uZyBlbm91Z2gg'</td></tr></tbody>
+            </table>
+            
+            </div>
+            
+        </div>
+    </div>
+    
+
+    <div class="file-card" style="border-left: 4px solid #00bb44; background:#f0fff4">
+        <div class="file-header">
+            <div class="file-info">
+                <span class="filename">📄 benign_script.py</span>
+                <span class="filepath dim">C:\Users\DELL\Downloads\yara-scanner\samples\benign_script.py</span>
+            </div>
+            <div class="file-stats">
+                <span class="badge" style="background:#00bb44">CLEAN</span>
+                <span class="stat">💾 127 bytes</span>
+                <span class="stat">⏱ 11.04ms</span>
+            </div>
+        </div>
+        <div class="hashes">
+            <span class="mono small">MD5: aac67259786a33a719dacc3ad50af686</span>
+            <span class="mono small">SHA256: 9c7a6b04b9ffc64ddf174f86cde02fe03c31b60943dd526bac3eb4427cf9d0fe</span>
+        </div>
+        <div class="matches-section">
+            <div class="clean-msg">✓ No matches — file appears clean</div>
+        </div>
+    </div>
+    
+</div>
+
+<div class="footer">
+  Generated by YARA Scanner · 2026-05-01 17:22:19 · 2 files processed
+</div>
+
+</body>
+</html>

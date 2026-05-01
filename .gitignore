@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+dist/
+build/
+
+# Generated reports
+report_*.html
+report_*.json
+
+# OS
+.DS_Store
+Thumbs.db
